@@ -7,6 +7,13 @@ terraform {
       version = "5.12.0"
     }
   }
+  backend "azurerm" {
+    resource_group_name  = "rg-tfstate"
+    storage_account_name = "stjonahtfstatedev"
+    container_name       = "tfstate"
+    key                  = "website-dev.tfstate"
+    use_azuread_auth     = true
+  }
 }
 
 provider "azurerm" {
