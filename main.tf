@@ -7,12 +7,6 @@ resource "azurerm_resource_group" "site" {
   }
 }
 
-resource "azurerm_role_assignment" "gh_blob_contributor" {
-  scope                = azurerm_resource_group.site.id
-  role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = "08c4a69d-d78c-4a6b-9e94-a36d6002cdb2"
-}
-
 resource "azurerm_storage_account" "stjonahsitedev" {
   name                     = "stjonahsitedev"
   resource_group_name      = azurerm_resource_group.site.name
