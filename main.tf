@@ -24,8 +24,33 @@ resource "azurerm_storage_account" "stjonahsitedev" {
   }
 }
 
-resource "azurerm_storage_account_static_website" "site" {
-  storage_account_id = azurerm_storage_account.stjonahsitedev.id
-  index_document     = "index.html"
-  error_404_document = "404.html"
+resource "azurerm_log_analytics_workspace" "sitelogs" {
+  name                = "site-logs"
+  location            = azurerm_resource_group.site.location
+  resource_group_name = azurerm_resource_group.site.name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+}
+
+resource "azurerm_container_app_environment" "sitecontainerappenv" {
+  name                       = "site-container-app-env"
+  location                   = azurerm_resource_group.site.location
+  resource_group_name        = azurerm_resource_group.site.name
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.sitelogs.id
+}
+
+resource "azurerm_container_app" "sitecontainerapp" {
+  name                         = "site-container-app"
+  container_app_environment_id = azurerm_container_app_environment.sitecontainerappenv.id
+  resource_group_name          = azurerm_resource_group.site.name
+  revision_mode                = "Single"
+
+  template {
+    container {
+      name   = "sitecontainerapp"
+      image  = "mcr.microsoft.com/k8se/quickstart:latest"
+      cpu    = 0.25
+      memory = "0.5Gi"
+    }
+  }
 }
