@@ -64,4 +64,21 @@ resource "azurerm_container_app" "sitecontainerapp" {
     }
   }
 
+  lifecycle {
+    ignore_changes = [template[0].container[0].image]
+  }
+}
+
+resource "azurerm_container_registry" "acr" {
+  name                = "crjonahsitedev"
+  resource_group_name = azurerm_resource_group.site.name
+  location            = azurerm_resource_group.site.location
+  sku                 = "Basic"
+  admin_enabled       = false
+}
+
+resource "azurerm_user_assigned_identity" "userassignedidentity" {
+  location            = azurerm_resource_group.site.location
+  name                = "userassignedidentity"
+  resource_group_name = azurerm_resource_group.site.name
 }
