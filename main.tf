@@ -38,6 +38,11 @@ resource "azurerm_container_app_environment" "sitecontainerappenv" {
   resource_group_name        = azurerm_resource_group.site.name
   logs_destination           = "log-analytics"
   log_analytics_workspace_id = azurerm_log_analytics_workspace.sitelogs.id
+
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 }
 
 resource "azurerm_container_app" "sitecontainerapp" {
@@ -45,6 +50,7 @@ resource "azurerm_container_app" "sitecontainerapp" {
   container_app_environment_id = azurerm_container_app_environment.sitecontainerappenv.id
   resource_group_name          = azurerm_resource_group.site.name
   revision_mode                = "Single"
+  workload_profile_name        = "Consumption"
 
   template {
     container {
@@ -53,6 +59,16 @@ resource "azurerm_container_app" "sitecontainerapp" {
       cpu    = 0.25
       memory = "0.5Gi"
     }
+  }
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.userassignedidentity.id]
+  }
+
+  registry {
+    server   = azurerm_container_registry.acr.login_server
+    identity = azurerm_user_assigned_identity.userassignedidentity.id
   }
 
   ingress {
