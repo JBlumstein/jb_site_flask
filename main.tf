@@ -98,3 +98,24 @@ resource "azurerm_user_assigned_identity" "userassignedidentity" {
   name                = "userassignedidentity"
   resource_group_name = azurerm_resource_group.site.name
 }
+
+resource "azurerm_container_app_custom_domain" "www" {
+  name             = "www.blumste.in"
+  container_app_id = azurerm_container_app.sitecontainerapp.id
+
+  lifecycle {
+    ignore_changes = [
+      certificate_binding_type,
+      container_app_environment_certificate_id,
+    ]
+  }
+}
+
+resource "azurerm_container_app_environment_managed_certificate" "www" {
+  name                         = "cert-www-blumste-in"
+  container_app_environment_id = azurerm_container_app_environment.sitecontainerappenv.id
+  subject_name                 = "www.blumste.in"
+  domain_control_validation    = "CNAME"
+
+  depends_on = [azurerm_container_app_custom_domain.www]
+}
