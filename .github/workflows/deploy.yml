@@ -34,7 +34,7 @@ jobs:
   infra:
     needs: changes
     if: needs.changes.outputs.infra == 'true'
-        runs-on: ubuntu-latest
+    runs-on: ubuntu-latest
     env:
       ARM_USE_OIDC: true
       ARM_CLIENT_ID: ${{ vars.AZURE_INFRA_CLIENT_ID }}
