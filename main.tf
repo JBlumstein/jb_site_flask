@@ -119,3 +119,24 @@ resource "azurerm_container_app_environment_managed_certificate" "www" {
 
   depends_on = [azurerm_container_app_custom_domain.www]
 }
+
+resource "azurerm_container_app_custom_domain" "root" {
+  name             = "blumste.in"
+  container_app_id = azurerm_container_app.sitecontainerapp.id
+
+  lifecycle {
+    ignore_changes = [
+      certificate_binding_type,
+      container_app_environment_certificate_id,
+    ]
+  }
+}
+
+resource "azurerm_container_app_environment_managed_certificate" "root" {
+  name                         = "cert-blumste-in"
+  container_app_environment_id = azurerm_container_app_environment.sitecontainerappenv.id
+  subject_name                 = "blumste.in"
+  domain_control_validation    = "HTTP"
+
+  depends_on = [azurerm_container_app_custom_domain.root]
+}
