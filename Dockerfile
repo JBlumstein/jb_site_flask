@@ -15,7 +15,7 @@ ENV PATH="/app/.venv/bin:$PATH"
 COPY ./static ./static
 COPY ./templates ./templates
 COPY ./html_static ./html_static
-COPY hello.py .python-version .
+COPY hello.py .
 
 # run the application
 EXPOSE 8000
