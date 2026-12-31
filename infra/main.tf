@@ -7,6 +7,48 @@ resource "azurerm_resource_group" "site" {
   }
 }
 
+resource "azurerm_cosmosdb_account" "cosmosdbaccount" {
+  name                = "cosmos-jonah-site-dev"
+  resource_group_name = azurerm_resource_group.site.name
+  location            = azurerm_resource_group.site.location
+  free_tier_enabled   = true
+  offer_type          = "Standard"
+
+  geo_location {
+    location          = "eastus"
+    failover_priority = 0
+  }
+
+  consistency_policy {
+    consistency_level = "Session"
+  }
+}
+
+resource "azurerm_cosmosdb_sql_database" "cosmosdbsqldb" {
+  name                = "site-db"
+  resource_group_name = azurerm_cosmosdb_account.cosmosdbaccount.resource_group_name
+  account_name        = azurerm_cosmosdb_account.cosmosdbaccount.name
+  throughput          = 400
+}
+
+resource "azurerm_cosmosdb_sql_container" "cosmosdbsqlcontainer" {
+  name                  = "page-events"
+  resource_group_name   = azurerm_cosmosdb_account.cosmosdbaccount.resource_group_name
+  account_name          = azurerm_cosmosdb_account.cosmosdbaccount.name
+  database_name         = azurerm_cosmosdb_sql_database.cosmosdbsqldb.name
+  partition_key_paths   = ["/page"]
+  partition_key_version = 2
+  default_ttl           = 31536000
+}
+
+resource "azurerm_cosmosdb_sql_role_assignment" "cosmosdbsqlroleassignment" {
+  resource_group_name = azurerm_resource_group.site.name
+  account_name        = azurerm_cosmosdb_account.cosmosdbaccount.name
+  role_definition_id  = "${azurerm_cosmosdb_account.cosmosdbaccount.id}/sqlRoleDefinitions/00000000-0000-0000-0000-000000000002"
+  principal_id        = azurerm_user_assigned_identity.userassignedidentity.principal_id
+  scope               = azurerm_cosmosdb_account.cosmosdbaccount.id
+}
+
 resource "azurerm_log_analytics_workspace" "sitelogs" {
   name                = "site-logs"
   location            = azurerm_resource_group.site.location
